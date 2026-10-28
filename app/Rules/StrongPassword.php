@@ -14,6 +14,7 @@ class StrongPassword implements ValidationRule
     ): void {
         if (! is_string($value)) {
             $fail('The password must be a string.');
+
             return;
         }
 
