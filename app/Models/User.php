@@ -6,6 +6,7 @@ use App\Models\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -23,17 +24,37 @@ class User extends Authenticatable
         'password',
         'status',
         'last_login_at',
+        'two_factor_secret',
+        'two_factor_pending_secret',
+        'two_factor_enabled_at',
+        'two_factor_recovery_codes',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_pending_secret',
+        'two_factor_recovery_codes',
     ];
 
-    protected $casts = [
-        'last_login_at' => 'datetime',
-        'password' => 'hashed',
-    ];
+
+
+
+    protected function casts(): array
+    {
+        return [
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+            'two_factor_enabled_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_pending_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+        ];
+    }
+
+
+
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

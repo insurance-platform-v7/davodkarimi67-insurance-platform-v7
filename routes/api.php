@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Api\AdminDashboardController;
@@ -29,7 +28,7 @@ Route::get('/health/ready', function () {
         return response()->json([
             'status' => 'ready',
         ]);
-    } catch (Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
 
         return response()->json([
@@ -37,6 +36,7 @@ Route::get('/health/ready', function () {
         ], 503);
     }
 });
+
 Route::middleware('tenant')
     ->prefix('v1')
     ->group(function () {
@@ -45,6 +45,16 @@ Route::middleware('tenant')
             AuthController::class,
             'login',
         ]);
+
+        Route::post('/auth/mfa/verify', [
+            AuthController::class,
+            'verifyMfa',
+        ])->middleware('throttle:5,1');
+
+        Route::post('/auth/mfa/enroll/confirm', [
+            AuthController::class,
+            'confirmMfaEnrollment',
+        ])->middleware('throttle:5,1');
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('/auth/logout', [
