@@ -5,10 +5,12 @@ namespace App\Services\Issuance;
 use App\Enums\PolicyStatus;
 use App\Events\PolicyIssued;
 use App\Models\Policy;
+use App\Models\Tenant;
 use App\Services\Audit\AuditService;
 use App\Services\Issuance\Contracts\IssuanceProviderInterface;
 use App\Services\Policy\PolicyWorkflowService;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 use RuntimeException;
 
 class IssuanceService
@@ -22,9 +24,10 @@ class IssuanceService
     public function issue(int $policyId): Policy
     {
         return DB::transaction(function () use ($policyId): Policy {
+            $this->assertTenantContext();
+
             $policy = $this->loadPolicy($policyId);
 
-            $this->resolveTenant($policy);
             $this->validatePolicy($policy);
 
             $result = $this->provider->issue($policy);
@@ -39,22 +42,26 @@ class IssuanceService
         });
     }
 
+    private function assertTenantContext(): void
+    {
+        if (! app()->bound('tenant')) {
+            throw new LogicException(
+                'Tenant context is required before policy issuance.'
+            );
+        }
+
+        if (! app('tenant') instanceof Tenant) {
+            throw new LogicException(
+                'Invalid tenant context for policy issuance.'
+            );
+        }
+    }
+
     private function loadPolicy(int $policyId): Policy
     {
         return Policy::query()
             ->lockForUpdate()
             ->findOrFail($policyId);
-    }
-
-    private function resolveTenant(Policy $policy): void
-    {
-        if (! app()->bound('tenant') && $policy->tenant_id) {
-            $tenant = $policy->tenant;
-
-            if ($tenant !== null) {
-                app()->instance('tenant', $tenant);
-            }
-        }
     }
 
     private function validatePolicy(Policy $policy): void
@@ -67,7 +74,7 @@ class IssuanceService
     }
 
     /**
-     * @param  array<string, mixed>  $result
+     * @param array<string, mixed> $result
      */
     private function updatePolicy(
         Policy $policy,
@@ -87,7 +94,7 @@ class IssuanceService
     }
 
     /**
-     * @param  array<string, mixed>  $result
+     * @param array<string, mixed> $result
      */
     private function auditIssue(
         Policy $policy,

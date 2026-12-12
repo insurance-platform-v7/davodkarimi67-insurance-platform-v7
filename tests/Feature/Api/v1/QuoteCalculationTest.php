@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\v1;
 
+use App\Events\QuoteOfferCreated;
 use App\Models\CompanyProduct;
 use App\Models\Formula;
 use App\Models\FormulaVersion;
@@ -9,16 +10,29 @@ use App\Models\InsuranceCompany;
 use App\Models\InsuranceProduct;
 use App\Models\ProductFormula;
 use App\Models\Quote;
+use App\Models\Tenant;
 use App\Services\Quote\QuoteEngine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class QuoteCalculationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $tenant);
+    }
+
     public function test_quote_engine_generates_offers(): void
     {
+        $tenant = app('tenant');
+
         $company = InsuranceCompany::create([
             'name' => 'Insurance',
             'code' => 'insurance-test',
@@ -62,7 +76,7 @@ class QuoteCalculationTest extends TestCase
         ]);
 
         $quote = Quote::create([
-            'tenant_id' => null,
+            'tenant_id' => $tenant->id,
             'insurance_product_id' => $product->id,
             'quote_number' => 'QT-001',
             'status' => 'draft',
@@ -71,8 +85,17 @@ class QuoteCalculationTest extends TestCase
             ],
         ]);
 
+        Event::fake();
+
         $engine = app(QuoteEngine::class);
+        $offers = $engine->generateOffers($quote);
+
+        $this->assertCount(1, $offers);
+        Event::assertDispatchedTimes(QuoteOfferCreated::class, 1);
+
+        // Re-running the calculation must not dispatch another creation event.
         $engine->generateOffers($quote);
+        Event::assertDispatchedTimes(QuoteOfferCreated::class, 1);
 
         $this->assertDatabaseHas('quote_offers', [
             'quote_id' => $quote->id,

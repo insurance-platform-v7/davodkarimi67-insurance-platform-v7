@@ -20,6 +20,8 @@ class PaymentAuthorityMismatchTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         $policyA = Policy::factory()->create([
             'tenant_id' => $tenant->id,
             'premium' => 1000,
@@ -54,14 +56,22 @@ class PaymentAuthorityMismatchTest extends TestCase
 
         $paymentService = app(PaymentService::class);
 
-        $this->expectException(RuntimeException::class);
+        try {
+            $paymentService->markPaid(
+                $paymentA->transaction_id,
+                [
+                    'authority' => $paymentB->authority,
+                    'amount' => 1000,
+                ]
+            );
 
-        $paymentService->markPaid(
-            $paymentA->transaction_id,
-            [
-                'authority' => $paymentB->authority,
-            ]
-        );
+            $this->fail('Expected RuntimeException was not thrown.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame(
+                'Payment callback authority does not match payment.',
+                $exception->getMessage()
+            );
+        }
 
         $this->assertDatabaseHas('payments', [
             'id' => $paymentA->id,

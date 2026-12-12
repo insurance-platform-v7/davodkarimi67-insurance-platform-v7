@@ -19,6 +19,8 @@ class PaymentCallbackIdempotencyTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         $policy = Policy::factory()->create([
             'tenant_id' => $tenant->id,
             'premium' => 1000,

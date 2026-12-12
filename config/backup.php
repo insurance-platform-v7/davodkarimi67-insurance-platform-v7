@@ -28,7 +28,14 @@ return [
                 'exclude' => [
                     base_path('vendor'),
                     base_path('node_modules'),
+                    base_path('.git'),
+                    base_path('.env'),
+                    base_path('.env.backup.v3'),
+                    storage_path('app/private'),
                     storage_path('app/backup-temp'),
+                    base_path('frontend/node_modules'),
+                    storage_path('app/restore-test'),
+                    base_path('frontend/.output'),
                 ],
 
                 'follow_links' => false,

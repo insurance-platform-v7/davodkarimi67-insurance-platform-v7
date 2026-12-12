@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend
@@ -19,7 +19,11 @@ spec:
     spec:
       containers:
         - name: backend
-          image: backend-api:latest
+          image: insurance-platform-backend:v7.3-day26-security-final
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
           envFrom:
             - configMapRef:
                 name: backend-config
@@ -29,11 +33,15 @@ spec:
             httpGet:
               path: /api/health/live
               port: 8000
-            initialDelaySeconds: 10
+            initialDelaySeconds: 30
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /api/health/ready
               port: 8000
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3

@@ -8,6 +8,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\Scopes\TenantScope;
+use LogicException;
 
 class User extends Authenticatable
 {
@@ -36,6 +38,7 @@ class User extends Authenticatable
         'two_factor_secret',
         'two_factor_pending_secret',
         'two_factor_recovery_codes',
+        'national_code',
     ];
 
 
@@ -70,35 +73,57 @@ class User extends Authenticatable
 
     public function hasPermission(string $permission): bool
     {
-        $role = $this->role;
+        $tenantId = $this->tenant_id;
+
+        if (! $tenantId || ! $this->role_id) {
+            return false;
+        }
+
+        if (! app()->bound('tenant')) {
+            throw new LogicException(
+                'Tenant context is required for tenant-scoped queries.'
+            );
+        }
+
+        $tenant = app('tenant');
+
+        if (
+            ! $tenant instanceof Tenant ||
+            ! $tenant->exists ||
+            $tenant->getKey() === null
+        ) {
+            throw new LogicException(
+                'A valid persisted tenant is required.'
+            );
+        }
+
+        if ((int) $tenant->getKey() !== (int) $tenantId) {
+            return false;
+        }
+
+        $role = Role::withoutGlobalScope(TenantScope::class)
+            ->find($this->role_id);
 
         if (! $role) {
             return false;
         }
 
-        $tenantId = $this->tenant_id;
-
-        if (! $tenantId) {
-            return false;
-        }
+        $isSuperAdmin = $role->code === 'SUPER_ADMIN'
+            && $role->tenant_id === null;
 
         if (
-            $role->code !== 'SUPER_ADMIN' &&
+            ! $isSuperAdmin &&
             (int) $role->tenant_id !== (int) $tenantId
         ) {
             return false;
         }
 
         return $role->permissions()
+            ->withoutGlobalScope(TenantScope::class)
             ->where('permissions.code', $permission)
-            ->where(function ($query) use ($tenantId, $role) {
-                if ($role->code === 'SUPER_ADMIN') {
-                    $query->whereNull('permissions.tenant_id')
-                        ->orWhere('permissions.tenant_id', $tenantId);
-                } else {
-                    $query->where('permissions.tenant_id', $tenantId)
-                        ->orWhereNull('permissions.tenant_id');
-                }
+            ->where(function ($query) use ($tenantId) {
+                $query->where('permissions.tenant_id', $tenantId)
+                    ->orWhereNull('permissions.tenant_id');
             })
             ->exists();
     }

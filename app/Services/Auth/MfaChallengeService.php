@@ -67,9 +67,16 @@ final class MfaChallengeService
             return null;
         }
 
+        $userId = $this->positiveIntFromMixed($challenge['user_id']);
+        $tenantId = $this->positiveIntFromMixed($challenge['tenant_id']);
+
+        if ($userId === null || $tenantId === null) {
+            return null;
+        }
+
         return [
-            'user_id' => (int) $challenge['user_id'],
-            'tenant_id' => (int) $challenge['tenant_id'],
+            'user_id' => $userId,
+            'tenant_id' => $tenantId,
         ];
     }
 
@@ -92,7 +99,7 @@ final class MfaChallengeService
         $key = $this->cacheKey($token);
 
         try {
-            return Cache::lock($key . ':consume-lock', 5)
+            $consumed = Cache::lock($key . ':consume-lock', 5)
                 ->block(1, function () use (
                     $key,
                     $userId,
@@ -105,9 +112,21 @@ final class MfaChallengeService
                         ! isset(
                             $challenge['user_id'],
                             $challenge['tenant_id'],
-                        ) ||
-                        (int) $challenge['user_id'] !== $userId ||
-                        (int) $challenge['tenant_id'] !== $tenantId
+                        )
+                    ) {
+                        return false;
+                    }
+
+                    $storedUserId = $this->positiveIntFromMixed(
+                        $challenge['user_id']
+                    );
+                    $storedTenantId = $this->positiveIntFromMixed(
+                        $challenge['tenant_id']
+                    );
+
+                    if (
+                        $storedUserId !== $userId ||
+                        $storedTenantId !== $tenantId
                     ) {
                         return false;
                     }
@@ -116,6 +135,8 @@ final class MfaChallengeService
 
                     return true;
                 });
+
+            return is_bool($consumed) ? $consumed : false;
         } catch (LockTimeoutException) {
             return false;
         }
@@ -124,5 +145,19 @@ final class MfaChallengeService
     private function cacheKey(string $token): string
     {
         return self::CACHE_PREFIX . hash('sha256', $token);
+    }
+    private function positiveIntFromMixed(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value > 0 ? $value : null;
+        }
+
+        if (is_string($value) && ctype_digit($value)) {
+            $parsed = (int) $value;
+
+            return $parsed > 0 ? $parsed : null;
+        }
+
+        return null;
     }
 }

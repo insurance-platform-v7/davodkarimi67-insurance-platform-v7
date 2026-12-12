@@ -7,14 +7,18 @@ on:
     types:
       - completed
 
+permissions:
+  contents: read
+
 jobs:
   deploy-stage:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
-    environment: staging
+    environment:
+      name: stage
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Stage Deployment Evidence
-        run: echo "Stage promotion executed successfully."
+      - name: Block unconfigured deployment
+        shell: bash
+        run: |
+          echo "::error::Stage deployment is not configured. No deployment was performed."
+          exit 1

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreatePaymentRequest extends FormRequest
 {
@@ -20,7 +21,8 @@ class CreatePaymentRequest extends FormRequest
             'policy_id' => [
                 'required',
                 'integer',
-                'exists:policies,id',
+                Rule::exists('policies', 'id')
+                    ->where('tenant_id', app('tenant')->getKey()),
             ],
         ];
     }

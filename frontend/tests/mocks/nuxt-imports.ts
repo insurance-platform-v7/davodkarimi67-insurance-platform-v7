@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import { ref } from "vue";
 
 const cookies = new Map<string, ReturnType<typeof ref>>();
 
-export function useCookie<T = string | null>(name: string) {
+export function useCookie<T = string>(name: string) {
     if (!cookies.has(name)) {
         cookies.set(name, ref<T | null>(null));
     }
@@ -10,6 +11,14 @@ export function useCookie<T = string | null>(name: string) {
     return cookies.get(name)!;
 }
 
-export async function navigateTo(_path: string) {
-    return undefined;
+const states = new Map<string, ReturnType<typeof ref>>();
+
+export function useState<T>(key: string, init: () => T) {
+    if (!states.has(key)) {
+        states.set(key, ref(init()));
+    }
+
+    return states.get(key)!;
 }
+
+export const navigateTo = vi.fn(async (_path: string) => undefined);

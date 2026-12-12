@@ -26,7 +26,7 @@ class ClaimDocumentServiceTest extends TestCase
 
     public function test_upload_stores_file_and_creates_document(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $tenant = Tenant::factory()->create();
 
@@ -46,10 +46,11 @@ class ClaimDocumentServiceTest extends TestCase
             'policy_id' => $policy->id,
         ]);
 
-        $file = UploadedFile::fake()->create(
+        $file = UploadedFile::fake()->createWithContent(
             'accident.pdf',
-            100,
-            'application/pdf'
+            "%PDF-1.4
+% Claim evidence test
+"
         );
 
         $document = app(ClaimDocumentService::class)->upload(
@@ -68,7 +69,7 @@ class ClaimDocumentServiceTest extends TestCase
         $this->assertSame('accident.pdf', $document->file_name);
         $this->assertNotEmpty($document->path);
 
-        Storage::disk('public')->assertExists($document->path);
+        Storage::disk('local')->assertExists($document->path);
 
         $this->assertDatabaseHas('claim_documents', [
             'id' => $document->id,
@@ -78,5 +79,15 @@ class ClaimDocumentServiceTest extends TestCase
             'file_name' => 'accident.pdf',
             'path' => $document->path,
         ]);
+    }
+    public function test_upload_rejects_executable_file(): void
+    {
+        Storage::fake('local');
+
+        $file = UploadedFile::fake()->create('payload.php', 1, 'application/x-php');
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+
+        app(ClaimDocumentService::class)->upload(new Claim(), $file);
     }
 }

@@ -153,7 +153,7 @@ final class TotpService
                 $chunk = str_pad($chunk, 5, '0');
             }
 
-            $encoded .= self::BASE32_ALPHABET[bindec($chunk)];
+            $encoded .= self::BASE32_ALPHABET[(int) bindec($chunk)];
         }
 
         return $encoded;
@@ -198,7 +198,7 @@ final class TotpService
 
         foreach (str_split($bits, 8) as $chunk) {
             if (strlen($chunk) === 8) {
-                $bytes .= chr(bindec($chunk));
+                $bytes .= chr((int) bindec($chunk));
             }
         }
 

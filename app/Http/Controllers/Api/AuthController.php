@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Models\Role;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Auth\AuthService;
 use App\Services\Auth\MfaChallengeService;
@@ -27,14 +28,23 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $tenant = app('tenant');
+$email = $validated['email'] ?? null;
+$password = $validated['password'] ?? null;
+
+if (! is_string($email) || ! is_string($password)) {
+    return response()->json([
+        'message' => 'Invalid login data.',
+    ], 422)->header('X-API-Version', 'v1');
+}
+        /** @var Tenant $tenant */
+$tenant = app('tenant');
         $tenantId = (int) $tenant->id;
 
         try {
             $user = $this->authService->validateCredentials(
                 $tenantId,
-                $validated['email'],
-                $validated['password'],
+                $email,
+                $password,
             );
 
             if ($user->two_factor_enabled_at !== null) {
@@ -51,6 +61,11 @@ class AuthController extends Controller
 
             if ($this->requiresMfa($user, $tenantId)) {
                 $secret = $user->two_factor_pending_secret;
+$accountName = $user->email;
+
+if (! is_string($accountName) || $accountName === '') {
+    $accountName = 'user-' . (string) $user->id;
+}
 
                 if (! is_string($secret) || $secret === '') {
                     $secret = $this->totpService->generateSecret();
@@ -68,7 +83,7 @@ class AuthController extends Controller
                     'secret' => $secret,
                     'provisioning_uri' => $this->totpService->provisioningUri(
                         $secret,
-                        $user->email,
+                        $accountName,
                     ),
                     'message' => 'MFA setup and verification required.',
                 ])->header('X-API-Version', 'v1');
@@ -77,6 +92,11 @@ class AuthController extends Controller
             if ($request->hasSession()) {
                 Auth::guard('web')->login($user);
                 $request->session()->regenerate();
+
+                $request->session()->put([
+                    'auth_session_started_at' => now()->timestamp,
+                    'auth_session_last_activity_at' => now()->timestamp,
+                ]);
 
                 $this->authService->recordLogin($user);
 
@@ -88,8 +108,8 @@ class AuthController extends Controller
 
             $result = $this->authService->login(
                 $tenantId,
-                $validated['email'],
-                $validated['password'],
+                $email,
+                $password,
             );
 
             return response()->json($result)
@@ -119,9 +139,18 @@ class AuthController extends Controller
             ], 422)->header('X-API-Version', 'v1');
         }
 
-        $tenantId = (int) app('tenant')->id;
-        $challengeToken = (string) $request->input('challenge_token');
-        $code = (string) $request->input('code');
+        /** @var Tenant $tenant */
+$tenant = app('tenant');
+$tenantId = (int) $tenant->id;
+        $mfaData = $validator->validated();
+        $challengeToken = $mfaData['challenge_token'] ?? null;
+        $code = $mfaData['code'] ?? null;
+
+        if (! is_string($challengeToken) || ! is_string($code)) {
+            return response()->json([
+                'message' => 'Invalid MFA data.',
+            ], 422)->header('X-API-Version', 'v1');
+        }
 
         $userId = $this->resolveChallengeUserId(
             $challengeToken,
@@ -165,6 +194,11 @@ class AuthController extends Controller
             Auth::guard('web')->login($user);
             $request->session()->regenerate();
 
+            $request->session()->put([
+                'auth_session_started_at' => now()->timestamp,
+                'auth_session_last_activity_at' => now()->timestamp,
+            ]);
+
             $this->authService->recordLogin($user);
 
             return response()->json([
@@ -196,9 +230,18 @@ class AuthController extends Controller
             ], 422)->header('X-API-Version', 'v1');
         }
 
-        $tenantId = (int) app('tenant')->id;
-        $challengeToken = (string) $request->input('challenge_token');
-        $code = (string) $request->input('code');
+        /** @var Tenant $tenant */
+$tenant = app('tenant');
+$tenantId = (int) $tenant->id;
+        $mfaData = $validator->validated();
+        $challengeToken = $mfaData['challenge_token'] ?? null;
+        $code = $mfaData['code'] ?? null;
+
+        if (! is_string($challengeToken) || ! is_string($code)) {
+            return response()->json([
+                'message' => 'Invalid MFA data.',
+            ], 422)->header('X-API-Version', 'v1');
+        }
 
         $userId = $this->resolveChallengeUserId(
             $challengeToken,
@@ -251,12 +294,17 @@ class AuthController extends Controller
 
         $user->two_factor_secret = $pendingSecret;
         $user->two_factor_pending_secret = null;
-        $user->two_factor_enabled_at = now();
+        $user->two_factor_enabled_at = now()->toDateTimeString();
         $user->save();
 
         if ($request->hasSession()) {
             Auth::guard('web')->login($user);
             $request->session()->regenerate();
+
+            $request->session()->put([
+                'auth_session_started_at' => now()->timestamp,
+                'auth_session_last_activity_at' => now()->timestamp,
+            ]);
 
             $this->authService->recordLogin($user);
 
@@ -344,8 +392,28 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $permissions = [];
+        $role = $user?->role;
+
+        if ($user !== null && $role !== null && $user->tenant_id !== null) {
+            $isSuperAdmin = $role->code === 'SUPER_ADMIN';
+            $roleTenantId = (int) $role->tenant_id;
+
+            if ($isSuperAdmin || $roleTenantId === (int) $user->tenant_id) {
+                $permissions = $role->permissions()
+                    ->where(function ($query) use ($user): void {
+                        $query->whereNull('permissions.tenant_id')
+                            ->orWhere('permissions.tenant_id', (int) $user->tenant_id);
+                    })
+                    ->pluck('permissions.code')
+                    ->all();
+            }
+        }
+
         return response()->json([
-            'user' => $request->user(),
+            'user' => $user,
+            'permissions' => $permissions,
         ])->header('X-API-Version', 'v1');
     }
 }

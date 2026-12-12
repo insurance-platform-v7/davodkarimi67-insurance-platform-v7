@@ -1,5 +1,7 @@
-﻿import { defineStore } from "pinia";
-import { navigateTo, useCookie } from "#imports";
+
+import axios from "axios";
+import { defineStore } from "pinia";
+import { navigateTo } from "#imports";
 import { api } from "~/services/api";
 
 interface LoginCredentials {
@@ -22,12 +24,11 @@ export const useAuthStore = defineStore("auth", {
 
     actions: {
         async login(credentials: LoginCredentials) {
-            const response = await api.post("/auth/login", credentials);
-            const token = response.data?.token;
+            await axios.get("/sanctum/csrf-cookie", {
+                withCredentials: true,
+            });
 
-            if (token) {
-                useCookie<string | null>("access_token").value = token;
-            }
+            await api.post("/auth/login", credentials);
 
             await this.fetchUser();
         },
@@ -36,6 +37,9 @@ export const useAuthStore = defineStore("auth", {
             const response = await api.get("/auth/me");
 
             this.currentUser = response.data?.user ?? null;
+            this.permissions = Array.isArray(response.data?.permissions)
+                ? response.data.permissions
+                : [];
             this.isAuthenticated = !!this.currentUser;
         },
 
@@ -43,7 +47,6 @@ export const useAuthStore = defineStore("auth", {
             try {
                 await api.post("/auth/logout");
             } finally {
-                useCookie<string | null>("access_token").value = null;
                 this.currentUser = null;
                 this.permissions = [];
                 this.tenant = null;

@@ -3,10 +3,12 @@ kind: Service
 metadata:
   name: backend
 spec:
+  type: ClusterIP
   selector:
     app: backend
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: 8000
       targetPort: 8000
 ---
@@ -15,9 +17,11 @@ kind: Service
 metadata:
   name: frontend
 spec:
+  type: ClusterIP
   selector:
     app: frontend
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: 3000
       targetPort: 3000

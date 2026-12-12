@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <div class="empty-state" role="status">
         <p>{{ message }}</p>
     </div>

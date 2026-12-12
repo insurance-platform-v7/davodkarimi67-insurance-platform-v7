@@ -10,12 +10,13 @@ use App\Modules\Quotes\Providers\QuotesModuleServiceProvider;
 use App\Modules\Reports\Providers\ReportsModuleServiceProvider;
 use App\Modules\Users\Providers\UsersModuleServiceProvider;
 use App\Providers\AppServiceProvider;
+use App\Providers\EventServiceProvider;
 use App\Providers\QuoteServiceProvider;
 
 return [
     AppServiceProvider::class,
     QuoteServiceProvider::class,
-    QuoteServiceProvider::class,
+    EventServiceProvider::class,
     FormulaEngineModuleServiceProvider::class,
     IssuanceModuleServiceProvider::class,
     NotificationsModuleServiceProvider::class,

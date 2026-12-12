@@ -15,9 +15,8 @@ class WorkflowEngineTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function createStates(
-        Tenant $tenant
-    ): array {
+    private function createStates(Tenant $tenant): array
+    {
         $pending = WorkflowState::create([
             'tenant_id' => $tenant->id,
             'entity_type' => 'policy',
@@ -54,14 +53,14 @@ class WorkflowEngineTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         [$pending, $issued] = $this->createStates($tenant);
 
         $policy = Policy::factory()->create([
             'tenant_id' => $tenant->id,
             'status' => PolicyStatus::PAYMENT_PENDING,
         ]);
-
-        app()->instance('tenant', $tenant);
 
         app(WorkflowEngine::class)->transition(
             $policy,
@@ -88,6 +87,8 @@ class WorkflowEngineTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         $pending = WorkflowState::create([
             'tenant_id' => $tenant->id,
             'entity_type' => 'policy',
@@ -113,8 +114,6 @@ class WorkflowEngineTest extends TestCase
             'status' => PolicyStatus::PAYMENT_PENDING,
         ]);
 
-        app()->instance('tenant', $tenant);
-
         $this->expectException(\Exception::class);
 
         app(WorkflowEngine::class)->transition(
@@ -126,6 +125,8 @@ class WorkflowEngineTest extends TestCase
     public function test_inactive_transition_is_rejected(): void
     {
         $tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $tenant);
 
         [$pending, $issued] = $this->createStates($tenant);
 
@@ -140,8 +141,6 @@ class WorkflowEngineTest extends TestCase
             'status' => PolicyStatus::PAYMENT_PENDING,
         ]);
 
-        app()->instance('tenant', $tenant);
-
         $this->expectException(\Exception::class);
 
         app(WorkflowEngine::class)->transition(
@@ -155,15 +154,20 @@ class WorkflowEngineTest extends TestCase
         $tenantA = Tenant::factory()->create();
         $tenantB = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenantA);
+
         $this->createStates($tenantA);
+
+        app()->instance('tenant', $tenantB);
+
         $this->createStates($tenantB);
+
+        app()->instance('tenant', $tenantA);
 
         $policy = Policy::factory()->create([
             'tenant_id' => $tenantA->id,
             'status' => PolicyStatus::PAYMENT_PENDING,
         ]);
-
-        app()->instance('tenant', $tenantA);
 
         app(WorkflowEngine::class)->transition(
             $policy,
@@ -185,6 +189,8 @@ class WorkflowEngineTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         WorkflowState::create([
             'tenant_id' => $tenant->id,
             'entity_type' => 'policy',
@@ -200,11 +206,12 @@ class WorkflowEngineTest extends TestCase
             'status' => PolicyStatus::PAYMENT_PENDING,
         ]);
 
-        app()->instance('tenant', $tenant);
-
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Workflow state not found');
 
-        app(WorkflowEngine::class)->transition($policy, PolicyStatus::ISSUED->value);
+        app(WorkflowEngine::class)->transition(
+            $policy,
+            PolicyStatus::ISSUED->value
+        );
     }
 }

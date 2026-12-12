@@ -7,14 +7,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class StrongPassword implements ValidationRule
 {
-    public function validate(
-        string $attribute,
-        mixed $value,
-        Closure $fail
-    ): void {
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
         if (! is_string($value)) {
             $fail('The password must be a string.');
-
             return;
         }
 

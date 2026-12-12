@@ -3,12 +3,13 @@
 namespace App\Domain\Policy;
 
 use App\Models\PolicyAuditLog;
+use App\Services\Audit\AuditPayloadSanitizer;
 use Illuminate\Database\Eloquent\Collection;
 
 class EloquentPolicyHistoryRepository implements PolicyHistoryRepository
 {
     /**
-     * @param  array<string, mixed>  $payload
+     * @param array<string, mixed> $payload
      */
     public function create(
         int $policyId,
@@ -22,16 +23,13 @@ class EloquentPolicyHistoryRepository implements PolicyHistoryRepository
             'entity_type' => 'policy',
             'entity_id' => $policyId,
             'action' => $action,
-            'payload' => $payload,
+            'payload' => AuditPayloadSanitizer::sanitize($payload),
             'correlation_id' => $correlationId,
             'trace_id' => $traceId,
             'source' => $source ?? 'system',
         ]);
     }
 
-    /**
-     * @return Collection<int, PolicyAuditLog>
-     */
     public function getHistory(int $policyId): Collection
     {
         return PolicyAuditLog::query()

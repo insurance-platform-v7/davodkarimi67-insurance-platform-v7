@@ -41,7 +41,9 @@ class SessionAuthenticationTest extends TestCase
             ->assertOk()
             ->assertJsonMissingPath('token')
             ->assertJsonPath('user.id', $user->id);
+
         $response->assertCookie('laravel-session');
+
         $cookie = $response->getCookie('laravel-session', false);
 
         $this->assertNotNull($cookie);

@@ -19,6 +19,17 @@ class PaymentServiceCoverageTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected Tenant $tenant;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $this->tenant);
+    }
+
     public function test_create_payment_rejects_failed_gateway_request(): void
     {
         $gateway = Mockery::mock(PaymentGatewayInterface::class);
@@ -35,6 +46,7 @@ class PaymentServiceCoverageTest extends TestCase
         );
 
         $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
             'premium' => 1000,
         ]);
 
@@ -60,6 +72,7 @@ class PaymentServiceCoverageTest extends TestCase
         );
 
         $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
             'premium' => 1000,
         ]);
 
@@ -88,6 +101,7 @@ class PaymentServiceCoverageTest extends TestCase
         );
 
         $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
             'premium' => 1000,
         ]);
 
@@ -99,9 +113,13 @@ class PaymentServiceCoverageTest extends TestCase
 
     public function test_mark_paid_rejects_missing_callback_authority(): void
     {
+        $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
+        ]);
+
         $payment = Payment::query()->create([
-            'tenant_id' => Tenant::factory()->create()->id,
-            'policy_id' => Policy::factory()->create()->id,
+            'tenant_id' => $this->tenant->id,
+            'policy_id' => $policy->id,
             'transaction_id' => 'TXN-'.uniqid(),
             'gateway' => 'FAKE',
             'status' => PaymentStatus::PENDING,
@@ -121,9 +139,13 @@ class PaymentServiceCoverageTest extends TestCase
 
     public function test_mark_paid_rejects_mismatched_callback_authority(): void
     {
+        $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
+        ]);
+
         $payment = Payment::query()->create([
-            'tenant_id' => Tenant::factory()->create()->id,
-            'policy_id' => Policy::factory()->create()->id,
+            'tenant_id' => $this->tenant->id,
+            'policy_id' => $policy->id,
             'transaction_id' => 'TXN-'.uniqid(),
             'gateway' => 'FAKE',
             'status' => PaymentStatus::PENDING,
@@ -144,9 +166,13 @@ class PaymentServiceCoverageTest extends TestCase
 
     public function test_mark_paid_rejects_missing_callback_amount(): void
     {
+        $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
+        ]);
+
         $payment = Payment::query()->create([
-            'tenant_id' => Tenant::factory()->create()->id,
-            'policy_id' => Policy::factory()->create()->id,
+            'tenant_id' => $this->tenant->id,
+            'policy_id' => $policy->id,
             'transaction_id' => 'TXN-'.uniqid(),
             'gateway' => 'FAKE',
             'status' => PaymentStatus::PENDING,
@@ -166,9 +192,13 @@ class PaymentServiceCoverageTest extends TestCase
 
     public function test_mark_paid_rejects_mismatched_callback_amount(): void
     {
+        $policy = Policy::factory()->create([
+            'tenant_id' => $this->tenant->id,
+        ]);
+
         $payment = Payment::query()->create([
-            'tenant_id' => Tenant::factory()->create()->id,
-            'policy_id' => Policy::factory()->create()->id,
+            'tenant_id' => $this->tenant->id,
+            'policy_id' => $policy->id,
             'transaction_id' => 'TXN-'.uniqid(),
             'gateway' => 'FAKE',
             'status' => PaymentStatus::PENDING,

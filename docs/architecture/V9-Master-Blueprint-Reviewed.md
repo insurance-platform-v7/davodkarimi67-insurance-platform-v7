@@ -147,7 +147,7 @@ Identity & Access capabilities and implementation evidence are documented. No ne
 
 ### V1-V8 traceability
 
-- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\api\openapi.yaml`; `docs\api\V7-API-v1.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker (1).md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Feature-Flags.md`
+- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\api\openapi.yaml`; `docs\api\V7-API-v1.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker-Baseline.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Feature-Flags.md`
 
 ### Result
 
@@ -191,7 +191,7 @@ Policy and Payment capabilities are recorded using the exact V9 source items. Ex
 
 ### V1-V8 traceability
 
-- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker (1).md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Day05-Acceptance-Criteria.md`; `docs\governance\V7-Day05-Documentation-Updated.md`; `docs\governance\V7-Day05-Technical-Notes.md`
+- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker-Baseline.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Day05-Acceptance-Criteria.md`; `docs\governance\V7-Day05-Documentation-Updated.md`; `docs\governance\V7-Day05-Technical-Notes.md`
 
 ### Result
 
@@ -213,7 +213,7 @@ Formula and Reporting capabilities are recorded using the exact V9 source items.
 
 ### V1-V8 traceability
 
-- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\api\openapi.yaml`; `docs\api\V7-API-v1.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker (1).md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Day05-Documentation-Updated.md`
+- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\api\openapi.yaml`; `docs\api\V7-API-v1.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker-Baseline.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Day05-Documentation-Updated.md`
 
 ### Result
 
@@ -233,7 +233,7 @@ The six Core Domains are recorded exactly as listed in V9. Mapping uses only exi
 
 ### V1-V8 traceability
 
-- **V1-V8 evidence:** `docs\governance\Governance-Review-V8.2.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker (1).md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Day02-Gate.md`; `docs\governance\V7-Logging-Security.md`; `docs\governance\V7-Module-Ownership.md`; `docs\governance\V7-Monthly-Architecture-Review.md`; `docs\governance\V7.3-Database-Migration-Policy.md`
+- **V1-V8 evidence:** `docs\governance\Governance-Review-V8.2.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker-Baseline.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Day02-Gate.md`; `docs\governance\V7-Logging-Security.md`; `docs\governance\V7-Module-Ownership.md`; `docs\governance\V7-Monthly-Architecture-Review.md`; `docs\governance\V7.3-Database-Migration-Policy.md`
 
 ### Result
 
@@ -250,7 +250,7 @@ The four Supporting Domains are recorded exactly as listed in V9. Missing or amb
 
 ### V1-V8 traceability
 
-- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\api\openapi.yaml`; `docs\api\V7-API-v1.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker (1).md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Feature-Flags.md`
+- **V1-V8 evidence:** `docs\domain-map.md`; `docs\formula-inventory.md`; `docs\refactor-plan.md`; `docs\api\openapi.yaml`; `docs\api\V7-API-v1.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker-Baseline.md`; `docs\governance\Insurance-Platform-V8-Implementation-Tracker.md`; `docs\governance\V7-Feature-Flags.md`
 
 ### Result
 
@@ -433,46 +433,165 @@ Source-defined migration sequence, exact order:
 Connect only existing V1-V8 migration outputs. Missing mappings remain unresolved.
 
 ## Day 23 - Go-Live Architecture
+
 Source-defined sequence:
 **Readiness -> Approval -> Launch -> Hypercare -> BAU**
 
-This is the documented architecture/order only. No launch or deployment is authorized or performed.
+Existing V1-V8 references:
+- `docs/governance/V8.1-08-MVP-Release-Readiness.md`
+- `docs/governance/V8.0-20-Release-Governance.md`
+- `docs/governance/V8.0-10-Phase-Dependencies-Exit-Criteria.md`
+- `docs/governance/V8.5-01-to-06-Service-Catalog-and-Management-Model.md`
+- `docs/governance/V8.0-04-Known-Blockers-Post-MVP.md`
+
+Current execution classification:
+- Readiness: BLOCKED - Production security, environment Secrets,
+  backup restore, and operational readiness are not verified.
+- Approval: BLOCKED - Formal Production release approval is not recorded.
+- Launch: NOT PERFORMED - Outside the current Local MVP scope.
+- Hypercare: NOT STARTED - Depends on an authorized launch.
+- BAU: NOT STARTED - Depends on operational handover.
+
+Local MVP completion and Production Go-Live are separate gates.
+No production deployment or public launch is authorized or performed.
 
 ## Day 24 - Delivery Architecture
+
 Source-defined values:
 - Methodology: Agile Scrum
-- Sprint: 2 Weeks
-- Release: 4 Weeks
+- Sprint duration: 2 Weeks
+- Sprint Planning: At Sprint start
+- Sprint Review: At Sprint end
+- Retrospective: After each Sprint or delivery phase
+- Release cadence: Local release candidate at Sprint end,
+  subject to acceptance criteria
+- Monthly review: Consolidates delivery, carry-over, risks,
+  and readiness
 
-Do not create a new calendar or schedule.
+Existing V1-V8 references:
+- `docs/governance/V8.0-07-Sprint-Release-Cadence.md`
+- `docs/governance/V8.0-08-Phase-Durations.md`
+- `docs/governance/V8.0-15-Definition-of-Ready.md`
+- `docs/governance/Insurance-Platform-V8-Implementation-Tracker.md`
+
+Current execution classification:
+- Delivery framework: DOCUMENTED - PASS
+- Phase durations: DOCUMENTED - PASS
+- Definition of Ready: DOCUMENTED - PASS
+- Actual recurring Sprint execution: NOT VERIFIED
+
+Local release cadence does not authorize Stage or Production deployment.
 
 ## Day 25 - Governance Architecture
-Source-defined governance bodies:
-- Steering Committee
-- Architecture Board
-- Release Board
-- Change Board
 
-Map existing documents only. Do not invent members, powers, or responsibilities.
+Existing V1-V8 references:
+- `docs/governance/V8.3-01-Governance-Layers.md`
+- `docs/governance/V8.3-02-Risk-Register.md`
+- `docs/governance/V8.0-20-Release-Governance.md`
+- `docs/governance/V8.3-04-Decision-Log-and-ADR-Process.md`
+- `docs/governance/V8.3-05-Governance-Reporting-and-Thresholds.md`
+- `docs/governance/Governance-Review-V8.2.md`
 
-## Day 26 - Risk Architecture
-Source-defined risk categories:
+Governance layers:
+Executive -> Program -> Project -> Sprint.
+
+Current execution classification:
+- Governance model: DOCUMENTED - DRAFT.
+- Release governance and approval gates: PASS - DOCUMENTED.
+- Steering Committee: NOT ESTABLISHED.
+- Architecture Review Board: NOT ESTABLISHED.
+- Release Board: NOT ESTABLISHED.
+- Change Control Board: NOT ESTABLISHED.
+- Risk Register: DRAFT - owner review and risk scoring pending.
+- Formal governance decisions and approvals: NOT VERIFIED.
+
+The current operating model is local and single-person.
+Governance responsibilities do not imply formal committee membership,
+approval authority, or Production release authorization.
+
+## Day 26 - Risk Management Architecture
+
+Source-defined risk lifecycle:
+**Identify -> Assess -> Mitigate -> Monitor -> Close**
+
+Risk categories:
 - Technical
 - Business
 - Operational
 - Security
 - Vendor
+- Regulatory
 
-Classify only risks already recorded in V1-V8. Do not add new risks in this source-consolidation step.
+Existing V1-V8 references:
+- `docs/governance/V8.3-02-Risk-Register.md`
+- `docs/governance/V8.3-03-Dependency-Register.md`
+- `docs/governance/V8.1-07-MVP-Risks-Constraints.md`
+- `docs/governance/V8.0-04-Known-Blockers-Post-MVP.md`
+- `docs/governance/V8.4-Remaining-Financial-Governance-FINAL.md`
 
-## Day 27 - Financial Architecture
-Source-defined cost areas:
-- People
-- Infrastructure
-- Licensing
-- Operations
+Existing identified risks:
+- R-01: Test database safety - Operational.
+- R-02: Grafana image access - Vendor / Operational.
+- R-03: Security audit tool access - Security.
+- R-04: Stage/Production credentials and approvals - Operational / Security.
+- R-05: Formula accuracy and actuarial acceptance - Technical / Business.
 
-Do not create budget figures. Reference only existing data.
+Risk scoring:
+- Impact: 1-5.
+- Probability: 1-5.
+- Risk Score = Impact x Probability.
+- High Risk threshold: >= 12.
+
+Current execution classification:
+- Initial risk identification: DOCUMENTED.
+- Risk categories: PARTIALLY CLASSIFIED.
+- Impact and probability scoring: PENDING.
+- Individual ownership: PENDING.
+- Mitigation evidence: PARTIALLY VERIFIED.
+- Financial risk scoring: PENDING.
+- Risk closure and formal acceptance: NOT VERIFIED.
+
+Do not invent risk scores, named owners, review dates,
+mitigation completion or risk acceptance.
+
+## Day 27 - Financial Governance Architecture
+
+Existing V1-V8 references:
+- `docs/governance/V8.4-01-Financial-Budget-Baseline.md`
+- `docs/governance/V8.4-02-Budget-Control-and-Financial-Governance.md`
+- `docs/governance/V8.4-03-Budget-Cost-Categories.md`
+- `docs/governance/V8.4-04-Infrastructure-Cost-Model.md`
+- `docs/governance/V8.4-05-Vendor-and-External-Service-Costs.md`
+- `docs/governance/V8.4-06-Financial-Estimation-Model.md`
+- `docs/governance/V8.4-07-Budget-Baseline-and-Approval.md`
+- `docs/governance/V8.4-09-Monthly-Cost-Tracking.md`
+- `docs/governance/V8.4-10-Budget-Actual-Forecast.md`
+- `docs/governance/V8.4-14-Local-Financial-Report.md`
+- `docs/governance/V8.4-17-Actual-Cost-AC.md`
+- `docs/governance/V8.4-Remaining-Financial-Governance-FINAL.md`
+
+Current execution classification:
+- Financial cost categories: DOCUMENTED.
+- Estimation and forecasting methods: DOCUMENTED.
+- Infrastructure cost model: DOCUMENTED.
+- Budget control and variance methods: DOCUMENTED.
+- Monthly reporting: TEMPLATE ONLY.
+- Actual Cost and EVM: METHODS DEFINED; VALUES NOT AVAILABLE.
+- TCO and ROI: METHODS DEFINED; VALUES NOT ESTABLISHED.
+- Vendor pricing: PENDING.
+- Verified Local actual costs: PENDING EVIDENCE.
+- Stage/Production estimates: PENDING VALIDATED INPUTS.
+- Budget approval: PENDING.
+- Financial role assignments: PENDING.
+- Financial risk scoring and ownership: PENDING.
+
+No verified financial expenditure, approved budget,
+financial forecast, ROI, or TCO is claimed.
+
+Financial governance documentation does not constitute
+financial approval or V8.4 Exit PASS.
+
+Day 27 Status: PARTIAL.
 
 ## Day 28 - KPI Framework
 Source-defined KPI targets (targets, not achieved results):
@@ -484,26 +603,37 @@ Source-defined KPI targets (targets, not achieved results):
 Record evidence/status without claiming achievement absent measurement evidence.
 
 ## Day 29 - Traceability Matrix
-Source-defined chain, exact order:
-**Business Goal -> Capability -> Feature -> Module -> API -> Test -> Release**
 
-Source example, exact chain:
-**Issue Policy -> Policy Management -> Policy Module -> IssuePolicy API -> Feature Test -> Release 1.0**
+Source-defined chain:
+Business Goal -> Capability -> Feature -> Module -> API -> Test -> Release
 
 ### Evidence-based traceability record
 
-| Chain element | Recorded mapping | Evidence / status |
+| Chain element | Mapping | Evidence / Status |
 |---|---|---|
-| Business Goal | Issue Policy | Source example; no separate V1-V8 business-goal record verified in this review. |
-| Capability | Policy Management | Source example; policy management capability is reflected in the V9 Policy capability map. |
-| Feature | Policy Issuance | V9 Day 06 source item: Policy Management: Policy Issuance. |
-| Module | Policy Module | Source example; `app\Modules\Policies` and `IssuePolicyAction` were previously identified in the reviewed evidence. |
-| API | IssuePolicy API | `docs/api/openapi.yaml` contains Issue policy operation summaries; `PolicyController` / `IssuePolicyRequest` were previously identified. Exact endpoint-to-release link remains unverified. |
-| Test | Feature Test | `tests\Feature\InsuranceFlowTest.php` contains policy-issuance test evidence (previously located around line 157); current test pass was not re-run in this consolidation. |
-| Release | Release 1.0 | **NO REFERENCE FOUND** in the targeted V1-V8 search. Do not claim this link. |
+| Business Goal | Issue Policy | Source example only. V7 requirements approval exists, but an independent approved business-goal record was not verified. |
+| Capability | Policy Management | Reflected in V9 capability mapping and V8 MVP capability inventory. |
+| Feature | Policy Issuance | Present in V9 Day 06 and V8.1 MVP scope and roadmap. MVP scope remains PROPOSED and roadmap remains DRAFT. |
+| Module | Policies / Issuance | Existing module evidence includes app\Modules\Policies and previously identified IssuePolicyAction. |
+| API | Issue Policy | docs/api/openapi.yaml contains two Issue policy operation summaries. |
+| Test | Policy Issuance Feature Test | tests/Feature/InsuranceFlowTest.php was previously identified. Current execution result is not revalidated here. |
+| Release | Release 1.0 | UNRESOLVED. No V1-V8 evidence links this feature and API to Release 1.0. |
 
-**Day 29 result:** partial traceability is populated from existing evidence. The Release 1.0 link and independent V1-V8 business-goal evidence remain unresolved; no link is inferred.
+### Governance Evidence
+- V7 requirements approval exists for V7.0 scope.
+- V8.1-14 traceability task is marked complete in the V8 tracker.
+- MVP scope remains proposed.
+- MVP roadmap remains draft.
+- MVP release readiness remains unapproved.
+- Release governance defines release types and approval gates but does not establish Release 1.0.
 
+### Unresolved
+- Independent approved business goal.
+- Verified end-to-end traceability matrix.
+- Current feature-test execution evidence.
+- Exact release identifier and feature-to-release mapping.
+
+**Day 29 Result: PARTIAL — Traceability evidence identified; release and business-goal links remain unresolved.**
 ## Day 30 - Master Roadmap: Phases 1-2
 Source-defined phases:
 - Phase 1 - Foundation: Identity, RBAC, CI/CD, Monitoring

@@ -7,6 +7,7 @@ use Monolog\Processor\PsrLogMessageProcessor;
 
 return [
 
+
     /*
     |--------------------------------------------------------------------------
     | Default Log Channel
@@ -69,7 +70,7 @@ return [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => env('LOG_DAILY_DAYS', 14),
+            'days' => env('LOG_DAILY_DAYS', 365),
             'replace_placeholders' => true,
         ],
 

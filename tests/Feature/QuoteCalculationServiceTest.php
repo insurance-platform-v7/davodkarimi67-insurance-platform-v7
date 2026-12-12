@@ -28,6 +28,8 @@ class QuoteCalculationServiceTest extends TestCase
             'is_active' => true,
         ]);
 
+        app()->instance('tenant', $tenant);
+
         $category = FormulaCategory::create([
             'tenant_id' => $tenant->id,
             'name' => 'Car Insurance',

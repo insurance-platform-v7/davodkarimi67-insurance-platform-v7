@@ -9,12 +9,16 @@ class TenantPolicy
 {
     public function access(User $user, Model $model): bool
     {
-        $tenantId = $model->getAttribute('tenant_id');
+        $userTenantId = $user->getAttribute('tenant_id');
+        $modelTenantId = $model->getAttribute('tenant_id');
 
-        if ($tenantId === null) {
-            return true;
+        if (
+            (! is_int($userTenantId) && ! is_string($userTenantId)) ||
+            (! is_int($modelTenantId) && ! is_string($modelTenantId))
+        ) {
+            return false;
         }
 
-        return $user->tenant_id === $tenantId;
+        return (string) $userTenantId === (string) $modelTenantId;
     }
 }

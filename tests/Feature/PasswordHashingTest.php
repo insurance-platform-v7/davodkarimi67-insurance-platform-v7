@@ -28,7 +28,7 @@ class PasswordHashingTest extends TestCase
             'status' => 'active',
         ]);
 
-        $storedPassword = $user->getRawOriginal('password');
+         $storedPassword = $user->fresh()->password;
 
         $this->assertNotSame($plainPassword, $storedPassword);
         $this->assertTrue(Hash::check($plainPassword, $storedPassword));

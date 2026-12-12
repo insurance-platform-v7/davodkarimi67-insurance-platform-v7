@@ -2,18 +2,41 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useForm, useField } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
 import { useToast } from "~/composables/useToast";
 import BaseSkeleton from "~/components/BaseSkeleton.vue";
+
 const toast = useToast();
 const loading = ref(false);
-const schema = z.object({ name: z.string().min(1, "Name is required") });
-const { handleSubmit } = useForm({ validationSchema: toTypedSchema(schema) });
-const { value: name, errorMessage } = useField<string>("name");
+
+const schema = z.object({
+    name: z.string().min(1, "Name is required"),
+});
+
+useForm();
+
+const { handleSubmit } = useForm();
+
+const { value: name, errorMessage } = useField<string>(
+    "name",
+    (value) => {
+        const result = schema.shape.name.safeParse(value);
+
+        return result.success
+            ? true
+            : result.error.issues[0]?.message ?? "Invalid name";
+    },
+);
+
 const onSubmit = handleSubmit(async (values) => {
-loading.value = true;
-try { console.log(values); toast.success("Customer created successfully"); } finally { loading.value = false; }
+    loading.value = true;
+
+    try {
+        console.log(values);
+        toast.success("Customer created successfully");
+    } finally {
+        loading.value = false;
+    }
 });
 </script>
 <template>

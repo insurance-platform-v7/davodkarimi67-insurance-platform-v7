@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 class AuditService
 {
     /**
-     * @param  array<string, mixed>  $payload
+     * @param array<string, mixed> $payload
      */
     public function log(
         string $entityType,
@@ -28,17 +28,13 @@ class AuditService
             'entity_type' => $entityType,
             'entity_id' => $entityId,
             'action' => $action,
-            'payload' => json_encode($payload),
-
-            'correlation_id' => $correlationId
-                ?: (string) Str::uuid(),
-
-            'trace_id' => $traceId
-                ?: (string) Str::uuid(),
-
-            'source' => $source
-                ?: 'system',
-
+            'payload' => json_encode(
+                AuditPayloadSanitizer::sanitize($payload),
+                JSON_PARTIAL_OUTPUT_ON_ERROR
+            ),
+            'correlation_id' => $correlationId ?: (string) Str::uuid(),
+            'trace_id' => $traceId ?: (string) Str::uuid(),
+            'source' => $source ?: 'system',
             'created_at' => now(),
             'updated_at' => now(),
         ]);

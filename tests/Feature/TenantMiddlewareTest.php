@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,54 +11,102 @@ class TenantMiddlewareTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function authenticatedHeaders(?string $tenantId = null): array
+    {
+        $tenant = Tenant::factory()->create();
+
+        $user = User::create([
+            'tenant_id' => $tenant->id,
+            'first_name' => 'Tenant',
+            'last_name' => 'Test',
+            'mobile' => '09120000991',
+            'email' => 'tenant-test@example.test',
+            'password' => 'Password123!',
+            'status' => 'active',
+        ]);
+
+        $headers = [
+            'Authorization' => 'Bearer '.$user->createToken('tenant-test')->plainTextToken,
+        ];
+
+        if ($tenantId !== null) {
+            $headers['X-Tenant-ID'] = $tenantId;
+        }
+
+        return [$tenant, $headers];
+    }
+
     public function test_tenant_header_is_required(): void
     {
-        $response = $this->getJson('/api/v1/reinsurance/report');
+        [, $headers] = $this->authenticatedHeaders();
 
-        $response->assertStatus(400);
-
-        $response->assertJson([
-            'message' => 'X-Tenant-ID header is required.',
-        ]);
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/reinsurance/report')
+            ->assertStatus(400)
+            ->assertJson([
+                'message' => 'X-Tenant-ID header is required.',
+            ]);
     }
 
     public function test_tenant_header_must_be_valid_integer(): void
     {
-        $response = $this->withHeader(
-            'X-Tenant-ID',
-            'invalid'
-        )->getJson('/api/v1/reinsurance/report');
+        [, $headers] = $this->authenticatedHeaders('invalid');
 
-        $response->assertStatus(400);
-
-        $response->assertJson([
-            'message' => 'Invalid X-Tenant-ID header.',
-        ]);
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/reinsurance/report')
+            ->assertStatus(400)
+            ->assertJson([
+                'message' => 'Invalid X-Tenant-ID header.',
+            ]);
     }
 
     public function test_tenant_must_exist(): void
     {
-        $response = $this->withHeader(
-            'X-Tenant-ID',
-            '999999'
-        )->getJson('/api/v1/reinsurance/report');
+        [, $headers] = $this->authenticatedHeaders('999999');
 
-        $response->assertStatus(404);
-
-        $response->assertJson([
-            'message' => 'Tenant not found.',
-        ]);
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/reinsurance/report')
+            ->assertStatus(404)
+            ->assertJson([
+                'message' => 'Tenant not found.',
+            ]);
     }
 
     public function test_valid_tenant_header_allows_request(): void
     {
         $tenant = Tenant::factory()->create();
 
-        $response = $this
-            ->withHeader('X-Tenant-ID', $tenant->id)
-            ->getJson('/api/v1/reinsurance/report');
+        $user = User::create([
+            'tenant_id' => $tenant->id,
+            'first_name' => 'Tenant',
+            'last_name' => 'Test',
+            'mobile' => '09120000992',
+            'email' => 'tenant-valid@example.test',
+            'password' => 'Password123!',
+            'status' => 'active',
+        ]);
 
-        $this->assertNotSame(400, $response->status());
-        $this->assertNotSame(404, $response->status());
+        $this->withHeaders([
+            'Authorization' => 'Bearer '.$user->createToken('tenant-valid-test')->plainTextToken,
+            'X-Tenant-ID' => (string) $tenant->id,
+        ])->getJson('/api/v1/reinsurance/report')
+            ->assertStatus(200);
+    }
+
+
+
+
+    public function test_authenticated_user_cannot_send_another_tenant_header(): void
+    {
+        [$tenantA, $headers] = $this->authenticatedHeaders();
+
+        $tenantB = Tenant::factory()->create();
+
+        $this->withHeaders([
+            ...$headers,
+            'X-Tenant-ID' => (string) $tenantB->id,
+        ])
+            ->getJson('/api/v1/reinsurance/report')
+            ->assertUnauthorized();
     }
 }

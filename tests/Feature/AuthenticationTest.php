@@ -249,6 +249,7 @@ class AuthenticationTest extends TestCase
             ->assertUnauthorized();
     }
 
+
     public function test_user_from_another_tenant_cannot_login(): void
     {
         $tenantA = Tenant::factory()->create();
@@ -273,11 +274,12 @@ class AuthenticationTest extends TestCase
             ]);
 
         $response
-            ->assertStatus(401)
+            ->assertUnauthorized()
             ->assertJson([
                 'message' => 'Invalid credentials',
             ]);
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
+
 }

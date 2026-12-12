@@ -37,13 +37,11 @@ class AuthService
     private function verifyPassword(string $password, string $hashedPassword): bool
     {
         if (str_starts_with($hashedPassword, '$2y$')) {
-            return app('hash')
-                ->driver('bcrypt')
-                ->check($password, $hashedPassword);
+            return password_verify($password, $hashedPassword);
         }
 
         if (str_starts_with($hashedPassword, '$argon2id$')) {
-            return Hash::check($password, $hashedPassword);
+            return password_verify($password, $hashedPassword);
         }
 
         return false;
@@ -85,7 +83,7 @@ class AuthService
         $user = $request->user();
 
         if ($user) {
-            $user->currentAccessToken()?->delete();
+            $user->currentAccessToken()->delete();
         }
     }
 }

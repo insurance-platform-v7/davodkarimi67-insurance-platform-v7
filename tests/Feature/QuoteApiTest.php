@@ -28,7 +28,7 @@ class QuoteApiTest extends TestCase
             'last_name' => 'User',
             'mobile' => '09120000001',
             'email' => 'user@test.com',
-            'password' => bcrypt('password'),
+            'password' => 'password',
         ]);
 
         $customer = Customer::create([

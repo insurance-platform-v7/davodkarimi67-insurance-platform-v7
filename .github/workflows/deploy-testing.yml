@@ -7,13 +7,18 @@ on:
     types:
       - completed
 
+permissions:
+  contents: read
+
 jobs:
   deploy-testing:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push' }}
     runs-on: ubuntu-latest
-    environment: testing
+    environment:
+      name: testing
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Testing Deployment Evidence
-        run: echo "Testing promotion executed successfully."
+      - name: Block unconfigured deployment
+        shell: bash
+        run: |
+          echo "::error::Testing deployment is not configured. No deployment was performed."
+          exit 1

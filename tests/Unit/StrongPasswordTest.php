@@ -20,9 +20,8 @@ class StrongPasswordTest extends TestCase
     }
 
     #[DataProvider('invalidPasswords')]
-    public function test_rejects_passwords_that_do_not_meet_policy(
-        string $password
-    ): void {
+    public function test_rejects_passwords_that_do_not_meet_policy(string $password): void
+    {
         $validator = Validator::make(
             ['password' => $password],
             ['password' => [new StrongPassword()]]

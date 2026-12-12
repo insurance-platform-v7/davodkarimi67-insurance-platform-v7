@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: staging
+nameSuffix: -stage
+resources:
+  - ../base
+  - namespace.yaml
+replacements:
+  - source:
+      version: v1
+      kind: Service
+      name: redis
+      fieldPath: metadata.name
+    targets:
+      - select:
+          version: v1
+          kind: ConfigMap
+          name: backend-config
+        fieldPaths:
+          - data.REDIS_HOST
+patches:
+  - path: app-env-patch.yaml
+  - path: backend-secret-patch.yaml
+  - path: redis-secret-patch.yaml

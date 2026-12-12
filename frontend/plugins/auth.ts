@@ -1,9 +1,8 @@
+
 import { useAuthStore } from "~/stores/auth";
 
 export default defineNuxtPlugin(async () => {
-    const token = useCookie<string | null>("access_token");
-
-    if (!token.value) {
+    if (import.meta.server) {
         return;
     }
 

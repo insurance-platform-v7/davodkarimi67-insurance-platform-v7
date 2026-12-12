@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Mockery;
 use Tests\TestCase;
+use Prometheus\Storage\Adapter;
+use Prometheus\Storage\InMemory;
 
 class HealthAndMetricsTest extends TestCase
 {
@@ -49,7 +51,7 @@ class HealthAndMetricsTest extends TestCase
             ->assertExactJson(['status' => 'ready']);
     }
 
-    public function test_readiness_returns_503_when_database_fails(): void
+    public function test_readiness_returns_unavailable_when_database_fails(): void
     {
         DB::shouldReceive('connection')
             ->once()
@@ -58,5 +60,13 @@ class HealthAndMetricsTest extends TestCase
         $this->getJson('/api/health/ready')
             ->assertServiceUnavailable()
             ->assertExactJson(['status' => 'unavailable']);
+    }
+    public function test_metrics_endpoint_returns_prometheus_metrics(): void
+    {
+        $this->app->instance(Adapter::class, new InMemory());
+
+        $this->get('/metrics')
+            ->assertOk()
+            ->assertSee('insurance_platform_app_up 1');
     }
 }

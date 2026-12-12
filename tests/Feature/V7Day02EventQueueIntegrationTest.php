@@ -6,6 +6,7 @@ use App\Enums\PolicyStatus;
 use App\Events\PolicyIssued;
 use App\Models\Customer;
 use App\Models\Policy;
+use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -20,11 +21,17 @@ class V7Day02EventQueueIntegrationTest extends TestCase
     {
         $this->withoutExceptionHandling();
 
+        $tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $tenant);
+
         $customer = Customer::factory()->create([
+            'tenant_id' => $tenant->id,
             'email' => 'v7-worker@example.com',
         ]);
 
         $policy = Policy::factory()->create([
+            'tenant_id' => $tenant->id,
             'customer_id' => $customer->id,
             'status' => PolicyStatus::ISSUED,
         ]);
@@ -57,6 +64,7 @@ class V7Day02EventQueueIntegrationTest extends TestCase
             'App\\Listeners\\SendPolicyNotification',
             $payload['displayName'] ?? null
         );
+
         $exitCode = Artisan::call(
             'queue:work',
             [

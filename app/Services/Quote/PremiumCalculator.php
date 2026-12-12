@@ -141,7 +141,7 @@ class PremiumCalculator
 
     private function validatePremium(float $premium): int
     {
-        if ($premium < 0) {
+        if (! is_finite($premium) || $premium < 0) {
             throw new RuntimeException(
                 'Invalid premium calculated.'
             );

@@ -23,8 +23,13 @@ use App\Services\Policy\PolicyService;
 use App\Services\Policy\PolicyWorkflowService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Prometheus\Storage\Adapter;
+use Prometheus\Storage\Redis as PrometheusRedis;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
         $this->registerPaymentGateway();
         $this->registerRepositories();
         $this->registerServices();
+        $this->registerImportServices();
+        $this->registerPrometheusStorage();
     }
 
     private function registerIssuance(): void
@@ -99,10 +106,77 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(IssuanceService::class);
     }
 
+    private function registerImportServices(): void
+    {
+        $this->app->bind(
+            \App\Services\Import\Contracts\ImportReader::class,
+            \App\Services\Import\Readers\CustomerImportReader::class
+        );
+
+        $this->app->bind(
+            \App\Services\Import\Contracts\ImportValidator::class,
+            \App\Services\Import\Validators\CustomerImportValidator::class
+        );
+
+        $this->app->bind(
+            \App\Services\Import\Contracts\ImportTransformer::class,
+            \App\Services\Import\Transformers\CustomerImportTransformer::class
+        );
+
+        $this->app->bind(
+            \App\Services\Import\Contracts\ImportHandler::class,
+            \App\Services\Import\Handlers\CustomerImportHandler::class
+        );
+    }
+
+    private function registerPrometheusStorage(): void
+    {
+        $this->app->singleton(Adapter::class, function () {
+            $redisConfig = config('database.redis.default', []);
+            $redisConfig = is_array($redisConfig) ? $redisConfig : [];
+
+            return new PrometheusRedis([
+                'host' => $redisConfig['host'] ?? 'redis',
+                'port' => filter_var(
+                    $redisConfig['port'] ?? 6379,
+                    FILTER_VALIDATE_INT
+                ) ?: 6379,
+                'password' => $redisConfig['password'] ?? null,
+                'timeout' => 0.1,
+                'read_timeout' => 10,
+            ]);
+        });
+    }
+
     public function boot(): void
     {
+        RateLimiter::for('auth', function (Request $request): Limit {
+            $ip = (string) $request->ip();
+            $tenantId = $request->header('X-Tenant-ID');
+
+            $tenantKey = is_string($tenantId)
+                ? $tenantId
+                : '';
+
+            $key = hash('sha256', $ip.'|'.$tenantKey);
+
+            return Limit::perMinute(5)->by($key);
+        });
+
+        RateLimiter::for('api', function (Request $request): Limit {
+            $userId = $request->user()?->getAuthIdentifier();
+
+            if (is_string($userId) && $userId !== '') {
+                $key = 'user:'.$userId;
+            } else {
+                $key = 'ip:'.(string) $request->ip();
+            }
+
+            return Limit::perMinute(100)->by($key);
+        });
+
         Gate::define(
-            'access',
+            'access-tenant',
             [TenantPolicy::class, 'access']
         );
 

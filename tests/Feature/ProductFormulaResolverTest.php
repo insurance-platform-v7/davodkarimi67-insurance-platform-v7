@@ -9,6 +9,7 @@ use App\Models\Formula;
 use App\Models\FormulaVersion;
 use App\Models\InsuranceCompany;
 use App\Models\ProductFormula;
+use App\Models\Tenant;
 use App\Services\Formula\FormulaVersionResolver;
 use App\Services\Formula\ProductFormulaResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,9 +21,16 @@ class ProductFormulaResolverTest extends TestCase
 
     private function createCompanyProduct(): CompanyProduct
     {
-        $company = InsuranceCompany::factory()->create();
+        $tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $tenant);
+
+        $company = InsuranceCompany::factory()->create([
+            'tenant_id' => $tenant->id,
+        ]);
 
         return CompanyProduct::factory()->create([
+            'tenant_id' => $tenant->id,
             'insurance_company_id' => $company->id,
         ]);
     }
@@ -48,6 +56,7 @@ class ProductFormulaResolverTest extends TestCase
     public function test_resolve_returns_product_formula_version(): void
     {
         $companyProduct = $this->createCompanyProduct();
+
         $formula = Formula::factory()->create();
 
         $version = FormulaVersion::factory()->create([
@@ -73,6 +82,7 @@ class ProductFormulaResolverTest extends TestCase
     public function test_resolve_falls_back_to_version_resolver(): void
     {
         $companyProduct = $this->createCompanyProduct();
+
         $formula = Formula::factory()->create();
 
         $version = FormulaVersion::factory()->create([
@@ -110,6 +120,7 @@ class ProductFormulaResolverTest extends TestCase
     public function test_resolve_throws_when_version_cannot_be_resolved(): void
     {
         $companyProduct = $this->createCompanyProduct();
+
         $formula = Formula::factory()->create();
 
         $this->createProductFormula(

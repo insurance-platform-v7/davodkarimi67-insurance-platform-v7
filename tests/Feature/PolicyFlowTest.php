@@ -30,7 +30,7 @@ class PolicyFlowTest extends TestCase
             'last_name' => 'Tester',
             'mobile' => '09120000011',
             'email' => 'policy-test@example.com',
-            'password' => bcrypt('password'),
+            'password' => 'password',
         ]);
 
         $customer = Customer::create([
