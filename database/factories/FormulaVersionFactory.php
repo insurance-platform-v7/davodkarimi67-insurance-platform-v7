@@ -14,16 +14,12 @@ class FormulaVersionFactory extends Factory
     {
         return [
             'formula_id' => Formula::factory(),
-            'version' => 1,
+            'version' => '1',
             'is_active' => true,
             'activated_at' => now(),
-
             'formula_json' => [
-                'operator' => '*',
-                'left' => [
-                    'var' => 'car_value',
-                ],
-                'right' => 0.03,
+                'type' => 'expression',
+                'expression' => '{{car_value}} * 0.03',
             ],
         ];
     }

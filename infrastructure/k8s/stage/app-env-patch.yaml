@@ -1,0 +1,11 @@
+﻿apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  APP_ENV: staging
+  DB_CONNECTION: pgsql
+  DB_HOST: ""
+  DB_PORT: "5432"
+  DB_DATABASE: ""
+  DB_USERNAME: ""

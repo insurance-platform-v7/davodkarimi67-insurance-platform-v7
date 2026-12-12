@@ -22,6 +22,10 @@ class Customer extends BaseTenantModel
         'status',
         'meta',
     ];
+    protected $hidden = [
+        'national_code',
+        'birth_date',
+    ];
 
     protected $casts = [
         'meta' => 'array',

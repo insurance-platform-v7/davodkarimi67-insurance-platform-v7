@@ -1,0 +1,101 @@
+services:
+  backend-api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: production
+    image: insurance-platform-backend:v7.3-day26-security-final
+    env_file:
+      - ../.env
+    environment:
+      DB_HOST: host.docker.internal
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    depends_on:
+      redis:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "18003:8000"
+    networks:
+      - insurance-network
+
+  frontend-ui:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    image: frontend-ui
+    networks:
+      - insurance-network
+
+  horizon:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: production
+    image: insurance-platform-backend:v7.3-day26-security-final
+    env_file:
+      - ../.env
+    environment:
+      DB_HOST: host.docker.internal
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - insurance-network
+
+  scheduler:
+      build:
+          context: ..
+          dockerfile: Dockerfile
+          target: production
+      image: insurance-platform-backend:v7.3-day26-security-final
+      env_file:
+          - ../.env
+      environment:
+          DB_HOST: host.docker.internal
+          REDIS_HOST: redis
+          REDIS_PORT: "6379"
+      command: ["php", "artisan", "schedule:work"]
+      depends_on:
+          redis:
+              condition: service_healthy
+      extra_hosts:
+          - "host.docker.internal:host-gateway"
+      volumes:
+          - ../storage/app/private:/var/www/html/storage/app/private
+      networks:
+          - insurance-network
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"
+    healthcheck:
+        test: [ "CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG" ]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+        start_period: 5s
+    volumes:
+      - redis-data:/data
+    networks:
+      - insurance-network
+
+networks:
+  insurance-network:
+    driver: bridge
+
+volumes:
+  redis-data:

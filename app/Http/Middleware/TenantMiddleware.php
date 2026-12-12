@@ -12,7 +12,8 @@ class TenantMiddleware
     public function handle(
         Request $request,
         Closure $next
-    ): Response {
+    ): Response
+    {
         $tenantId = $request->header('X-Tenant-ID');
 
         if ($tenantId === null || $tenantId === '') {
@@ -22,8 +23,8 @@ class TenantMiddleware
         }
 
         if (
-            ! ctype_digit((string) $tenantId)
-            || (int) $tenantId <= 0
+            !ctype_digit((string)$tenantId)
+            || (int)$tenantId <= 0
         ) {
             return response()->json([
                 'message' => 'Invalid X-Tenant-ID header.',
@@ -31,7 +32,7 @@ class TenantMiddleware
         }
 
         $tenant = Tenant::query()
-            ->whereKey((int) $tenantId)
+            ->whereKey((int)$tenantId)
             ->where('is_active', true)
             ->first();
 
@@ -44,7 +45,7 @@ class TenantMiddleware
         $user = $request->user();
 
         if ($user !== null) {
-            if ((int) $user->tenant_id !== (int) $tenant->id) {
+            if ((int)$user->tenant_id !== (int)$tenant->id) {
                 return response()->json([
                     'message' => 'Tenant mismatch.',
                 ], 403);

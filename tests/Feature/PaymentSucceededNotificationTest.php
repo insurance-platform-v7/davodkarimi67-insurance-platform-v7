@@ -10,6 +10,7 @@ use App\Services\Payment\PaymentCallbackWorkflowService;
 use App\Services\Payment\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
+use Mockery;
 use Tests\TestCase;
 
 class PaymentSucceededNotificationTest extends TestCase
@@ -19,6 +20,8 @@ class PaymentSucceededNotificationTest extends TestCase
     public function test_successful_payment_sends_payment_sms(): void
     {
         $tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $tenant);
 
         $policy = Policy::factory()->create([
             'tenant_id' => $tenant->id,
@@ -33,6 +36,16 @@ class PaymentSucceededNotificationTest extends TestCase
         );
 
         Log::spy();
+
+        Log::shouldReceive('info')
+            ->with(
+                'sms.notification',
+                [
+                    'mobile_hash' => substr(hash('sha256', '09120000000'), 0, 12),
+                    'message_length' => strlen('Payment completed successfully.'),
+                ]
+            )
+            ->once();
 
         $callbackService = app(
             PaymentCallbackWorkflowService::class
@@ -58,15 +71,5 @@ class PaymentSucceededNotificationTest extends TestCase
             PolicyStatus::PAID,
             $policy->status
         );
-
-        Log::shouldHaveReceived('info')
-            ->with(
-                'sms.notification',
-                [
-                    'mobile' => '09120000000',
-                    'message' => 'Payment completed successfully.',
-                ]
-            )
-            ->once();
     }
 }

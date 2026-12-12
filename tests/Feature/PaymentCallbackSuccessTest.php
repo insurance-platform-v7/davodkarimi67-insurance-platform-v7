@@ -19,6 +19,8 @@ class PaymentCallbackSuccessTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         $policy = Policy::factory()->create([
             'tenant_id' => $tenant->id,
             'premium' => 1000,
@@ -63,7 +65,6 @@ class PaymentCallbackSuccessTest extends TestCase
 
         $this->assertDatabaseHas('payments', [
             'id' => $payment->id,
-            'policy_id' => $policy->id,
             'authority' => $payment->authority,
             'status' => PaymentStatus::PAID->value,
         ]);

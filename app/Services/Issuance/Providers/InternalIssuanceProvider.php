@@ -4,7 +4,7 @@ namespace App\Services\Issuance\Providers;
 
 use App\Models\Policy;
 use App\Services\Issuance\Contracts\IssuanceProviderInterface;
-use Illuminate\Support\Str;
+use RuntimeException;
 
 class InternalIssuanceProvider implements IssuanceProviderInterface
 {
@@ -16,7 +16,9 @@ class InternalIssuanceProvider implements IssuanceProviderInterface
         $policyNumber = $policy->policy_number;
 
         if (blank($policyNumber)) {
-            $policyNumber = 'P-'.strtoupper(Str::random(12));
+            throw new RuntimeException(
+                'Cannot issue a policy without a policy number.'
+            );
         }
 
         return [

@@ -3,36 +3,73 @@
 namespace Tests\Feature;
 
 use App\Models\Policy;
+use App\Models\ReinsuranceAllocation;
 use App\Models\ReinsuranceContract;
+use App\Models\Tenant;
 use App\Services\Reinsurance\ReinsuranceAllocationService;
 use App\Services\Reinsurance\ReinsuranceService;
-use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ReinsuranceAllocationServiceCoverageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_allocate_creates_allocation_from_calculated_values(): void
     {
-        $policy = Policy::query()->findOrFail(8);
+        $tenant = Tenant::factory()->create();
 
-        $contract = new ReinsuranceContract;
-        $contract->id = 999999;
+        app()->instance('tenant', $tenant);
 
-        $service = $this->createMock(ReinsuranceService::class);
+        $policy = Policy::factory()->create([
+            'tenant_id' => $tenant->id,
+            'premium' => 1000,
+        ]);
 
-        $service->expects($this->once())
+        $contract = ReinsuranceContract::query()->create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Allocation Test Contract',
+            'type' => 'quota_share',
+            'retention_limit' => 700,
+            'cession_rate' => 50,
+            'active' => true,
+        ]);
+
+        $reinsuranceService = $this->createMock(ReinsuranceService::class);
+
+        $reinsuranceService->expects($this->once())
             ->method('calculate')
             ->with($policy, $contract)
             ->willReturn([
                 'premium' => 1000.00,
-                'retention' => 400.00,
-                'ceded_amount' => 600.00,
-                'reinsurer_share' => 300.00,
+                'retention' => 700.00,
+                'ceded_amount' => 300.00,
+                'reinsurer_share' => 150.00,
             ]);
 
-        $this->expectException(QueryException::class);
+        $allocationService = new ReinsuranceAllocationService(
+            $reinsuranceService
+        );
 
-        (new ReinsuranceAllocationService($service))
-            ->allocate($policy, $contract);
+        $allocation = $allocationService->allocate(
+            $policy,
+            $contract
+        );
+
+        $this->assertInstanceOf(
+            ReinsuranceAllocation::class,
+            $allocation
+        );
+
+        $this->assertDatabaseHas('reinsurance_allocations', [
+            'id' => $allocation->id,
+            'tenant_id' => $tenant->id,
+            'policy_id' => $policy->id,
+            'reinsurance_contract_id' => $contract->id,
+            'premium' => 1000.00,
+            'retention' => 700.00,
+            'ceded_amount' => 300.00,
+            'reinsurer_share' => 150.00,
+        ]);
     }
 }

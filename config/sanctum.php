@@ -14,7 +14,7 @@ return [
     ))),
 
     'guard' => [
-
+        'web',
     ],
 
     'expiration' => null,

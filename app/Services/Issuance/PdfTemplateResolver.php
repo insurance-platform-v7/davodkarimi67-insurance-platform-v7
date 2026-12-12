@@ -13,7 +13,7 @@ class PdfTemplateResolver
             ?? 'default';
 
         $company = is_string($companyValue)
-            ? strtolower($companyValue)
+            ? strtolower(trim($companyValue))
             : 'default';
 
         return match ($company) {
@@ -23,4 +23,5 @@ class PdfTemplateResolver
             default => 'documents.policy',
         };
     }
+
 }

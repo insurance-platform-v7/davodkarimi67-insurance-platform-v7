@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\PolicyStatus;
 use App\Models\Policy;
+use App\Models\Tenant;
 use App\Services\Issuance\IssuanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -11,6 +12,24 @@ use Tests\TestCase;
 class IssuanceServiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected Tenant $tenant;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $this->tenant);
+    }
+
+    protected function tearDown(): void
+    {
+        app()->forgetInstance('tenant');
+
+        parent::tearDown();
+    }
 
     public function test_paid_policy_can_be_issued(): void
     {
@@ -22,16 +41,16 @@ class IssuanceServiceTest extends TestCase
 
         $result = $service->issue($policy->id);
 
-        $this->assertTrue(
-            $result->status === PolicyStatus::ISSUED
+        $this->assertSame(
+            PolicyStatus::ISSUED,
+            $result->status
         );
 
-        $this->assertNotEmpty(
-            $result->policy_number
-        );
+        $this->assertNotEmpty($result->policy_number);
 
         $this->assertDatabaseHas('policies', [
             'id' => $policy->id,
+            'tenant_id' => $this->tenant->id,
             'status' => PolicyStatus::ISSUED->value,
         ]);
     }

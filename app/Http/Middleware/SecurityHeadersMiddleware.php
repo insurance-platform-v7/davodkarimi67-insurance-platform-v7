@@ -17,16 +17,19 @@ class SecurityHeadersMiddleware
             'X-Frame-Options' => 'DENY',
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
-            'Content-Security-Policy' => "default-src 'self'; frame-ancestors 'none'; base-uri 'self';",
+            "Content-Security-Policy" => "default-src 'self'; frame-ancestors 'none'; base-uri 'self';",
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
         ];
 
-        if ($request->isSecure()) {
-            $headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
-        }
-
         foreach ($headers as $key => $value) {
             $response->headers->set($key, $value);
+        }
+
+        if ($request->isSecure()) {
+            $response->headers->set(
+                'Strict-Transport-Security',
+                'max-age=31536000; includeSubDomains'
+            );
         }
 
         return $response;

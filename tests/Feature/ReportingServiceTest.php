@@ -16,9 +16,11 @@ class ReportingServiceTest extends TestCase
 
     public function test_reporting_summary_exists(): void
     {
-        $service = app(
-            ReportingService::class
-        );
+        $tenant = Tenant::factory()->create();
+
+        app()->instance('tenant', $tenant);
+
+        $service = app(ReportingService::class);
 
         $summary = $service->summary();
 
@@ -68,9 +70,7 @@ class ReportingServiceTest extends TestCase
             'status' => PaymentStatus::PENDING,
         ]);
 
-        $service = app(
-            ReportingService::class
-        );
+        $service = app(ReportingService::class);
 
         $this->assertSame(
             50.0,
@@ -83,11 +83,7 @@ class ReportingServiceTest extends TestCase
         $tenantA = Tenant::factory()->create();
         $tenantB = Tenant::factory()->create();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Tenant A
-        |--------------------------------------------------------------------------
-        */
+        // Tenant A
 
         app()->instance('tenant', $tenantA);
 
@@ -106,11 +102,7 @@ class ReportingServiceTest extends TestCase
             'status' => PaymentStatus::PAID,
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Tenant B
-        |--------------------------------------------------------------------------
-        */
+        // Tenant B
 
         app()->instance('tenant', $tenantB);
 
@@ -139,15 +131,9 @@ class ReportingServiceTest extends TestCase
             'status' => PaymentStatus::PENDING,
         ]);
 
-        $service = app(
-            ReportingService::class
-        );
+        $service = app(ReportingService::class);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Tenant B sees only B
-        |--------------------------------------------------------------------------
-        */
+        // Tenant B sees only B
 
         $summary = $service->summary();
 
@@ -166,11 +152,7 @@ class ReportingServiceTest extends TestCase
             $summary['payment_success_rate']
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | Switch to Tenant A
-        |--------------------------------------------------------------------------
-        */
+        // Switch to Tenant A
 
         app()->instance('tenant', $tenantA);
 

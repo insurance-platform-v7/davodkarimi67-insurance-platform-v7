@@ -6,6 +6,7 @@ use App\Domain\Policy\EloquentPolicyHistoryRepository;
 use App\Models\PolicyAuditLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Models\Tenant;
 
 class EloquentPolicyHistoryRepositoryCoverageTest extends TestCase
 {
@@ -49,6 +50,9 @@ class EloquentPolicyHistoryRepositoryCoverageTest extends TestCase
 
     public function test_get_history_returns_only_policy_history_in_creation_order(): void
     {
+        $tenant = Tenant::factory()->create();
+        app()->instance('tenant', $tenant);
+
         PolicyAuditLog::create([
             'entity_type' => 'policy',
             'entity_id' => 10,

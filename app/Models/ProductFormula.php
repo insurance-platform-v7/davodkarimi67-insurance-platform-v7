@@ -28,6 +28,11 @@ class ProductFormula extends BaseTenantModel
         'is_active' => 'boolean',
     ];
 
+    /** @return BelongsTo<InsuranceProduct, $this> */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(InsuranceProduct::class, 'insurance_product_id');
+    }
     /** @return BelongsTo<Formula, $this> */
     public function formula(): BelongsTo
     {

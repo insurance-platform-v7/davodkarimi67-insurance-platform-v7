@@ -8,6 +8,45 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthService
 {
+    public function validateCredentials(
+        int $tenantId,
+        string $email,
+        string $password
+    ): User {
+        $user = User::query()
+            ->where('tenant_id', $tenantId)
+            ->where('email', $email)
+            ->first();
+
+        if (! $user || ! $this->verifyPassword($password, $user->password)) {
+            throw new \RuntimeException('Invalid credentials');
+        }
+
+        if ($user->status !== 'active') {
+            throw new \RuntimeException('User account is inactive.');
+        }
+
+        if (Hash::needsRehash($user->password)) {
+            $user->password = Hash::make($password);
+            $user->save();
+        }
+
+        return $user;
+    }
+
+    private function verifyPassword(string $password, string $hashedPassword): bool
+    {
+        if (str_starts_with($hashedPassword, '$2y$')) {
+            return password_verify($password, $hashedPassword);
+        }
+
+        if (str_starts_with($hashedPassword, '$argon2id$')) {
+            return password_verify($password, $hashedPassword);
+        }
+
+        return false;
+    }
+
     /**
      * @return array{user: User, token: string}
      */
@@ -16,32 +55,27 @@ class AuthService
         string $email,
         string $password
     ): array {
-        $user = User::query()
-            ->where('tenant_id', $tenantId)
-            ->where('email', $email)
-            ->first();
-
-        if (
-            ! $user ||
-            ! Hash::check($password, $user->password)
-        ) {
-            throw new \RuntimeException('Invalid credentials');
-        }
-
-        if ($user->status !== 'active') {
-            throw new \RuntimeException('User account is inactive.');
-        }
+        $user = $this->validateCredentials(
+            $tenantId,
+            $email,
+            $password
+        );
 
         $token = $user->createToken('api-token')->plainTextToken;
 
-        $user->update([
-            'last_login_at' => now(),
-        ]);
+        $this->recordLogin($user);
 
         return [
             'user' => $user,
             'token' => $token,
         ];
+    }
+
+    public function recordLogin(User $user): void
+    {
+        $user->update([
+            'last_login_at' => now(),
+        ]);
     }
 
     public function logout(Request $request): void

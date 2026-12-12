@@ -1,4 +1,4 @@
-*.log
+﻿*.log
 .DS_Store
 
 .env
@@ -39,3 +39,46 @@ Thumbs.db
 /frontend/.output/
 /frontend/dist/
 /frontend/.nuxt/
+
+infrastructure/k8s/base/secret.yaml
+/frontend-nuxt4-lab/node_modules/
+/frontend-nuxt4-lab/.nuxt/
+/frontend-nuxt4-lab/.output/
+/frontend-nuxt4-lab/dist/
+
+# Generated frontend coverage
+/frontend/coverage/
+
+# Local backup and temporary files
+*.bak
+*.before-repair
+*.day18-backup
+
+# Local backups and repair copies
+**/*.bak
+**/*.bak-*
+**/*.day*-backup*
+**/*.repair-backup
+**/*.before-*
+**/*.backup-final-*
+**/*.backup-*
+
+# Temporary audit and recovery directories
+/.tmp-*/
+/v9-phpstan-fixed-files/
+/v9-phpstan-fixed-files-v2/
+/v9-phpstan-fixed-files (1)/
+/v9-phpstan-fixed-files (3)/
+/.trivy-cache/
+/storage/day26.1-backup/
+/storage/day26.1-recovery-*/
+
+# Experimental frontend workspace
+/frontend-nuxt4-lab/
+
+# Generated reports and accidental files
+/frontend/coverage/
+
+/coverage-html/
+/frontend/npm-audit-day28.json
+*.day28*.html

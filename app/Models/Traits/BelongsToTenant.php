@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models\Traits;
 
 use App\Models\Scopes\TenantScope;
@@ -16,16 +18,13 @@ trait BelongsToTenant
 
         static::creating(function (Model $model): void {
             if (
-                app()->bound('tenant')
-                && empty($model->getAttribute('tenant_id'))
+                app()->bound('tenant') &&
+                empty($model->getAttribute('tenant_id'))
             ) {
                 $tenant = app('tenant');
 
                 if ($tenant instanceof Tenant) {
-                    $model->setAttribute(
-                        'tenant_id',
-                        $tenant->id
-                    );
+                    $model->setAttribute('tenant_id', $tenant->id);
                 }
             }
         });
@@ -40,7 +39,7 @@ trait BelongsToTenant
     }
 
     /**
-     * @param  Builder<$this>  $query
+     * @param Builder<$this> $query
      * @return Builder<$this>
      */
     public function scopeForTenant(

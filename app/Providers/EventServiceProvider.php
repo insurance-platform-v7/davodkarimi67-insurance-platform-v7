@@ -23,36 +23,31 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 
 class EventServiceProvider extends ServiceProvider
 {
+    protected static $shouldDiscoverEvents = false;
+
     protected $listen = [
         PolicyIssued::class => [
             SendPolicyEmailListener::class,
             SendPolicyNotification::class,
         ],
-
         PaymentSucceeded::class => [
             SendPaymentSmsListener::class,
         ],
-
         PaymentFailed::class => [
             PaymentFailedListener::class,
         ],
-
         QuoteOfferCreated::class => [
             SendQuoteOfferNotification::class,
         ],
-
         PolicyExpiringSoon::class => [
             SendRenewalReminderListener::class,
         ],
-
         ClaimApproved::class => [
             ClaimApprovedListener::class,
         ],
-
         ClaimRejected::class => [
             ClaimRejectedListener::class,
         ],
-
         ClaimPaid::class => [
             ClaimPaidListener::class,
         ],

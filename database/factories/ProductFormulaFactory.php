@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Formula;
-use App\Models\FormulaVersion;
+use App\Models\InsuranceProduct;
 use App\Models\ProductFormula;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -13,30 +13,25 @@ class ProductFormulaFactory extends Factory
 
     public function definition(): array
     {
-        $formula = Formula::factory()->create();
-
-        $version = FormulaVersion::factory()->create([
-            'formula_id' => $formula->id,
-        ]);
+        $tenantId = app()->bound('tenant')
+            ? app('tenant')->id
+            : null;
 
         return [
-
-            'formula_id' => $formula->id,
-
-            'formula_version_id' => $version->id,
-
-            'insurance_company_id' => 1,
-
-            'insurance_product_id' => 1,
-
-            'name' => 'Default',
-
-            'version' => 1,
-
-            'formula_json' => $version->formula_json,
-
+            'tenant_id' => $tenantId,
+            'insurance_product_id' => InsuranceProduct::factory()
+                ->state(['tenant_id' => $tenantId]),
+            'insurance_company_id' => null,
+            'formula_id' => Formula::factory()
+                ->state(['tenant_id' => $tenantId]),
+            'formula_version_id' => null,
+            'name' => 'Test Product Formula',
+            'version' => '1.0.0',
+            'formula_json' => [
+                'type' => 'expression',
+                'expression' => '{{car_value}} * 0.03',
+            ],
             'is_active' => true,
-
         ];
     }
 }

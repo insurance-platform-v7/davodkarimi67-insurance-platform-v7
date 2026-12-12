@@ -3,6 +3,7 @@
 namespace App\Services\Quote;
 
 use App\Domain\CompanyProduct\CompanyProductRepository;
+use App\Events\QuoteOfferCreated;
 use App\Models\Quote;
 use App\Models\QuoteOffer;
 use App\Repositories\Quote\QuoteOfferRepository;
@@ -43,6 +44,10 @@ class QuoteEngine
                 $companyProduct,
                 $premium
             );
+
+            if ($offer->wasRecentlyCreated) {
+                QuoteOfferCreated::dispatch($offer);
+            }
 
             $offers[] = $offer;
         }

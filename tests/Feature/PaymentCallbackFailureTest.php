@@ -21,6 +21,8 @@ class PaymentCallbackFailureTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
 
+        app()->instance('tenant', $tenant);
+
         $policy = Policy::factory()->create([
             'tenant_id' => $tenant->id,
             'premium' => 1000,
@@ -108,7 +110,6 @@ class PaymentCallbackFailureTest extends TestCase
             $gateway,
             $paymentService
         );
-
         $this->assertFalse($service->handle([
             'authority' => 'authority',
             'transaction_id' => 'transaction',
